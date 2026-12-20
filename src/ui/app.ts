@@ -222,9 +222,9 @@ export class App {
           { class: "start-inhalt" },
           el("h1", {}, "Finns Quest"),
           el("div", { class: "abenteuer" }, ...abenteuer.map((s) => this.abenteuerKarte(s))),
+          el("a", { class: "eltern-link", href: "eltern.html" }, "Für Eltern: Anleitung"),
         ),
         el("div", { class: "ecke" }, this.zahnrad()),
-        el("a", { class: "eltern-link", href: "eltern.html" }, "Für Eltern: Anleitung"),
       ),
     );
   }
