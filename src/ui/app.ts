@@ -210,6 +210,7 @@ export class App {
           el("div", { class: "start-knoepfe" }, ...knoepfe),
         ),
         el("div", { class: "ecke" }, this.zahnrad()),
+        el("a", { class: "eltern-link", href: "eltern.html" }, "Für Eltern: Anleitung"),
       ),
     );
   }

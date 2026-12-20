@@ -1,0 +1,29 @@
+/* Gemeinsam für Spiel (style.css) und Eltern-Anleitung (eltern.css). */
+@font-face {
+  font-family: "Andika";
+  src: url("./assets/fonts/Andika-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "Andika";
+  src: url("./assets/fonts/Andika-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: block;
+}
+
+:root {
+  --nacht: #15110d;
+  --holz: #3a2a1c;
+  --holz-hell: #5b4129;
+  --rand: #8a6a3f;
+  --pergament: #f3e8cf;
+  --pergament-dunkel: #e4d3ad;
+  --tinte: #2a1f15;
+  --gold: #e6b84f;
+  --gold-dunkel: #9c7420;
+  --hinweis: #fff0c2;
+  font-family: "Andika", system-ui, sans-serif;
+  color: var(--pergament);
+  background: var(--nacht);
+}

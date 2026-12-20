@@ -1,35 +1,11 @@
-@font-face {
-  font-family: "Andika";
-  src: url("./assets/fonts/Andika-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-display: block;
-}
-@font-face {
-  font-family: "Andika";
-  src: url("./assets/fonts/Andika-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-display: block;
-}
+@import "./basis.css";
 
 :root {
-  --nacht: #15110d;
-  --holz: #3a2a1c;
-  --holz-hell: #5b4129;
-  --rand: #8a6a3f;
-  --pergament: #f3e8cf;
-  --pergament-dunkel: #e4d3ad;
-  --tinte: #2a1f15;
-  --gold: #e6b84f;
-  --gold-dunkel: #9c7420;
-  --hinweis: #fff0c2;
   --silbe-blau: #1d4f9c;
   --silbe-rot: #b02a20;
   --schrift: 26px;
   --zeile: 1.65;
   --abstand: 16px;
-  font-family: "Andika", system-ui, sans-serif;
-  color: var(--pergament);
-  background: var(--nacht);
 }
 :root[data-schrift="gross"] { --schrift: 30px; }
 :root[data-schrift="riesig"] { --schrift: 34px; }
@@ -109,6 +85,17 @@ button { font: inherit; color: inherit; }
 .start-knoepfe { display: flex; flex-direction: column; gap: 16px; min-width: 340px; }
 .warnung { background: var(--hinweis); color: var(--tinte); padding: 12px 18px; border-radius: 10px; font-size: 22px; }
 .ecke { position: absolute; top: 16px; right: 16px; }
+.eltern-link {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  padding: 12px 16px;
+  font-size: 18px;
+  color: var(--pergament-dunkel);
+  opacity: 0.75;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 
 /* ── Spielseite ─────────────────────────────────────────────────── */
 

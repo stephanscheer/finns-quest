@@ -72,7 +72,8 @@ type Bedingung = { flag: string } | { hat: string } | { buchstabe: string } | { 
 store: `localStorage["finns-quest.save.v1"]` → `{ v: 1, zustand: { seite, flags[], inventar[], buchstaben[] }, introFertig, besucht[], gelesenWoerter, spielzeitSek, nachgefragt: Record<wort, anzahl>, beendet? }`
 store: `localStorage["finns-quest.settings.v1"]` → `{ schriftGroesse, silbenFarben, wortVorlesen, zufallsReihenfolge, name }`
 
-ui: Startbildschirm → "Neues Spiel" | "Weiterspielen"
+ui: Startbildschirm → "Neues Spiel" | "Weiterspielen"; Link "Für Eltern: Anleitung" → `eltern.html`
+page: `eltern.html` (2. Vite-Eingang, Stil `src/eltern.css`, Basis `src/basis.css`) → Eltern-Anleitung: was, installieren, spielen, Eltern-Menü, Spielstand, Tipps; ⊥ Link aufs Repo
 ui: Intro → Bild-Folien m. je 1–3 Sätzen, "Weiter"-Knopf
 ui: Seite → Bild (opt.) + Text + Wahl-Knöpfe + Rucksack (Inventar) + Buchstaben-Leiste
 ui: Eltern-Menü → Zahnrad 3 s gedrückt halten → Einstellungen, Statistik, Spielstand löschen, Kapitel springen
@@ -142,6 +143,7 @@ T21|~|Offline-Test: Tablet, Home-Bildschirm-App, Flugmodus → spielbar|V14,V23
 T22|.|Spieltest gesamt m. Finn; zu schwere Wörter/Seiten notieren → §B|V8,V9
 T23|~|PWA: Manifest, App-Icon (maskable), Service Worker; Installation auf Tab S5e via Chrome|I.pwa,V23
 T24|x|Stilprobe: 7 Stile × 2 Seeds Dachboden-Szene → Stephan wählt Stil → Grundprompt fix in `docs/bildstil.md`|V24
+T25|x|Eltern-Anleitung `eltern.html` + Link auf Startbildschirm; offline im Precache|I.page,I.ui
 
 ## §B Bugs
 

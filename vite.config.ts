@@ -1,8 +1,17 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
   base: "./",
+  build: {
+    rolldownOptions: {
+      input: {
+        spiel: fileURLToPath(new URL("./index.html", import.meta.url)),
+        eltern: fileURLToPath(new URL("./eltern.html", import.meta.url)),
+      },
+    },
+  },
   server: { host: true },
   preview: { host: true },
   plugins: [
