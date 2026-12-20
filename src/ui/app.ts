@@ -160,9 +160,10 @@ export class App {
     return knopf;
   }
 
-  private leiste(kapitel: number): HTMLElement {
+  /** kapitel null = Intro: Leiste mit Abenteuertitel, damit Zahnrad und Rucksack von Anfang an da sind. */
+  private leiste(kapitel: number | null): HTMLElement {
     const z = this.stand!.zustand;
-    const k = this.story.kapitel.find((x) => x.nr === kapitel);
+    const k = kapitel === null ? undefined : this.story.kapitel.find((x) => x.nr === kapitel);
     return el(
       "header",
       { class: "leiste" },
@@ -173,7 +174,7 @@ export class App {
           el("span", { class: z.buchstaben.includes(b.id) ? "slot voll" : "slot", "data-id": b.id }, z.buchstaben.includes(b.id) ? b.zeichen : ""),
         ),
       ),
-      el("div", { class: "kapitelname" }, k ? `Kapitel ${k.nr}: ${k.titel}` : ""),
+      el("div", { class: "kapitelname" }, k ? `Kapitel ${k.nr}: ${k.titel}` : this.story.titel),
       el("button", { class: "knopf klein", onclick: () => this.zeigeRucksack() }, "Rucksack"),
       this.zahnrad(),
     );
@@ -193,7 +194,7 @@ export class App {
       el(
         "div",
         { class: fig ? "seite" : "seite ohne-bild" },
-        seite ? this.leiste(seite.kapitel) : null,
+        this.leiste(seite?.kapitel ?? null),
         el("main", { class: "inhalt" }, fig, tafel),
       ),
     );
@@ -403,7 +404,10 @@ export class App {
     this.story = s;
     this.spielt = false;
     this.neuZeichnen = () => this.zeigeUrkunde(s);
-    this.root.replaceChildren(urkunde(s, this.stand!, this.e.name, () => this.zeigeStart()));
+    this.root.replaceChildren(
+      urkunde(s, this.stand!, this.e.name, () => this.zeigeStart()),
+      el("div", { class: "ecke nicht-drucken" }, this.zahnrad()),
+    );
   }
 
   private oeffneEltern(): void {

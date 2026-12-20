@@ -85,7 +85,7 @@ ui: Eingabe-Seite → Anzeige + Einheit, Tasten 1–5 ⌫ / 6–0 "Prüfen" (2 R
 page: `eltern.html` (2. Vite-Eingang, Stil `src/eltern.css`, Basis `src/basis.css`) → Eltern-Anleitung: was, installieren, spielen, Eltern-Menü, Spielstand, Tipps; ⊥ Link aufs Repo
 ui: Intro → Bild-Folien m. je 1–3 Sätzen, "Weiter"-Knopf
 ui: Seite → Bild (opt.) + Text + Wahl-Knöpfe + Rucksack (Inventar) + Buchstaben-Leiste
-ui: Eltern-Menü → Zahnrad 3 s gedrückt halten → Einstellungen; je Abenteuer: Statistik (inkl. Rechenaufgaben gelöst / im 1. Versuch), vorgelesene Wörter, Kapitel springen, Spielstand löschen
+ui: Eltern-Menü → Zahnrad (∀ Bildschirm sichtbar: Start, Intro, Seite, Urkunde) 3 s gedrückt halten → Einstellungen; je Abenteuer: Statistik (inkl. Rechenaufgaben gelöst / im 1. Versuch), vorgelesene Wörter, Kapitel springen, Spielstand löschen
 api: Web Speech `speechSynthesis` `de-DE` → nur Einzelwort bei Antippen
 
 assets: `public/img/*.webp`, `src/assets/fonts/Andika-*.woff2` (gebündelt, Lizenz `public/fonts/OFL.txt`), `public/icons/*.png` (App-Icon 192/512 + maskable)
