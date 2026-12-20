@@ -51,6 +51,9 @@ h1 {
   border-radius: 12px;
 }
 
+/* Lange Adressen (z. B. für Amazon Kids) dürfen auf Handys umbrechen. */
+code { overflow-wrap: anywhere; }
+
 main {
   max-width: 760px;
   margin: 0 auto;

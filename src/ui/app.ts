@@ -56,6 +56,8 @@ export class App {
   constructor(
     private readonly root: HTMLElement,
     private readonly ablage: Ablage,
+    /** false: Browser erlaubt keinen Speicher → Hinweis auf der Startseite. */
+    private readonly speichertDauerhaft = true,
   ) {
     this.e = ladeEinstellungen(ablage);
     for (const s of abenteuer) {
@@ -68,11 +70,25 @@ export class App {
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) this.speichere();
     });
+    // Android-Zurück (Geste/Taste) führt aus dem Spiel zur Startseite, statt die App zu schließen.
+    window.addEventListener("popstate", () => this.zeigeStart());
   }
 
   async start(): Promise<void> {
     if (this.e.silbenFarben) this.silben = await ladeSilben();
+    // Nach Neuladen mitten im Spiel liegt noch der Spiel-Eintrag in der History; die App beginnt aber auf der Startseite.
+    if (history.state?.imSpiel) history.replaceState(null, "");
     this.zeigeStart();
+  }
+
+  /** Genau ein History-Eintrag fürs Spiel, damit Zurück einmal zur Startseite führt. */
+  private imSpiel(): void {
+    if (!history.state?.imSpiel) history.pushState({ imSpiel: true }, "");
+  }
+
+  private zurStart(): void {
+    if (history.state?.imSpiel) history.back(); // → popstate → zeigeStart
+    else this.zeigeStart();
   }
 
   /** Spielstand des gerade gewählten Abenteuers. */
@@ -167,6 +183,7 @@ export class App {
     return el(
       "header",
       { class: "leiste" },
+      el("button", { class: "knopf klein heim", onclick: () => this.zurStart() }, "Start"),
       el(
         "div",
         { class: "buchstaben", "aria-label": this.story.sammlung },
@@ -190,6 +207,12 @@ export class App {
   private ansicht(seite: Seite | null, tafelInhalt: (HTMLElement | null)[]): void {
     const fig = this.bildFigur(seite);
     const tafel = el("section", { class: "tafel" }, ...tafelInhalt);
+    // Pfeil "unten geht es weiter", solange Text oder Antworten unter dem Rand liegen.
+    const mehr = () => tafel.classList.toggle("mehr", tafel.scrollTop + tafel.clientHeight < tafel.scrollHeight - 2);
+    tafel.addEventListener("scroll", mehr, { passive: true });
+    const beobachter = new ResizeObserver(mehr);
+    beobachter.observe(tafel);
+    for (const kind of tafel.children) beobachter.observe(kind);
     this.root.replaceChildren(
       el(
         "div",
@@ -211,6 +234,9 @@ export class App {
   // ── Bildschirme ────────────────────────────────────────────────────
 
   private zeigeStart(): void {
+    this.speichere();
+    clearTimeout(this.wahlTimer);
+    for (const o of document.querySelectorAll(".overlay")) o.remove();
     this.spielt = false;
     this.neuZeichnen = () => this.zeigeStart();
     this.root.replaceChildren(
@@ -221,6 +247,13 @@ export class App {
           "div",
           { class: "start-inhalt" },
           el("h1", {}, "Finns Quest"),
+          this.speichertDauerhaft
+            ? null
+            : el(
+                "p",
+                { class: "warnung" },
+                "Dieser Browser erlaubt kein Speichern. Der Spielstand geht beim Schließen verloren. Eltern: Website-Daten bzw. Cookies erlauben.",
+              ),
           el("div", { class: "abenteuer" }, ...abenteuer.map((s) => this.abenteuerKarte(s))),
           el("a", { class: "eltern-link", href: "eltern.html" }, "Für Eltern: Anleitung"),
         ),
@@ -276,6 +309,7 @@ export class App {
   }
 
   private zeigeIntro(i: number): void {
+    this.imSpiel();
     this.spielt = true;
     this.neuZeichnen = () => this.zeigeIntro(i);
     const folie = this.story.intro[i]!;
@@ -298,6 +332,7 @@ export class App {
   }
 
   private zeigeSeite(neu: boolean): void {
+    this.imSpiel();
     this.spielt = true;
     this.neuZeichnen = () => this.zeigeSeite(false);
     const st = this.stand!;
@@ -401,11 +436,12 @@ export class App {
   }
 
   private zeigeUrkunde(s: Story): void {
+    this.imSpiel();
     this.story = s;
     this.spielt = false;
     this.neuZeichnen = () => this.zeigeUrkunde(s);
     this.root.replaceChildren(
-      urkunde(s, this.stand!, this.e.name, () => this.zeigeStart()),
+      urkunde(s, this.stand!, this.e.name, () => this.zurStart()),
       el("div", { class: "ecke nicht-drucken" }, this.zahnrad()),
     );
   }
@@ -437,7 +473,7 @@ export class App {
           this.staende.set(s.id, null);
           this.unlesbar.delete(s.id);
           menue.remove();
-          this.zeigeStart();
+          this.zurStart();
         },
         schliessen: () => menue.remove(),
       },

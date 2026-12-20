@@ -28,7 +28,7 @@ export function ziffernblock(einheit: string | undefined, pruefen: (wert: number
   const loeschen = el(
     "button",
     {
-      class: "taste",
+      class: "taste loeschen",
       "aria-label": "Löschen",
       onclick: () => {
         wert = wert.slice(0, -1);

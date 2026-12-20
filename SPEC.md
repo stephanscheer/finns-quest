@@ -84,7 +84,10 @@ ui: Startbildschirm → Karte je Abenteuer (Bild, "Teil N", Titel, Stand) m. "We
 ui: Eingabe-Seite → Anzeige + Einheit, Tasten 1–5 ⌫ / 6–0 "Prüfen" (2 Reihen); falsch → nächste Hilfe im Hinweis-Kasten, Anzeige leer; richtig → Meldung „N ist richtig!“, weiter
 page: `eltern.html` (2. Vite-Eingang, Stil `src/eltern.css`, Basis `src/basis.css`) → Eltern-Anleitung: was, installieren, spielen, Eltern-Menü, Spielstand, Tipps; ⊥ Link aufs Repo
 ui: Intro → Bild-Folien m. je 1–3 Sätzen, "Weiter"-Knopf
-ui: Seite → Bild (opt.) + Text + Wahl-Knöpfe + Rucksack (Inventar) + Buchstaben-Leiste
+ui: Seite → Bild (opt.) + Text + Wahl-Knöpfe + Leiste ("Start", Schätze, Kapitelname, "Rucksack", Zahnrad); Intro zeigt dieselbe Leiste m. Abenteuertitel
+ui: "Start"-Knopf | Android-Zurück → Startseite, Stand gespeichert; 1 History-Eintrag (`{imSpiel:true}`) je Spielsitzung
+ui: Tafel länger als Platz → ▼ m. Verlauf unten (Klasse `mehr`), weg sobald zu Ende gescrollt
+ui: localStorage gesperrt (z. B. Amazon Kids ohne Cookies) → Speicher im RAM + Hinweis auf Startseite
 ui: Eltern-Menü → Zahnrad (∀ Bildschirm sichtbar: Start, Intro, Seite, Urkunde) 3 s gedrückt halten → Einstellungen; je Abenteuer: Statistik (inkl. Rechenaufgaben gelöst / im 1. Versuch), vorgelesene Wörter, Kapitel springen, Spielstand löschen
 api: Web Speech `speechSynthesis` `de-DE` → nur Einzelwort bei Antippen
 
@@ -126,7 +129,10 @@ V27: Eltern-Menü zeigt Wörter, die Finn sich vorlesen ließ (`nachgefragt`), h
 V28: ∀ gewähltes Bild ⊥ lesbare Schrift (FLUX erfindet Fantasie-Wörter → Lesekind liest Unsinn). Szenen ⊥ Schilder/Aushänge/Tafeln m. Text; nötig → „plain“, „blank“, „empty“ + Sichtprüfung vor `gewaehlt`
 V29: ∀ `eingabe` → `hilfen` ≥ 2 & letzte Hilfe nennt `loesung` als Zahl → ⊥ Softlock bei Rechnen; Hilfe n nach n-tem Fehlversuch, danach bleibt letzte
 V30: ∀ Abenteuer eigener `speicher`-Schlüssel, paarweise ≠; Teil 1 bleibt `finns-quest.save.v1` (Spielstände auf Tablet überleben Updates)
-V31: Ziffernblock-Tasten ≥ 56 px hoch, passt quer (1280×800) unter 3 Absätze ohne Scrollen
+V31: Ziffernblock-Tasten ≥ 56 px hoch bei Höhe > 720 px, sonst ≥ 44 px hoch & ≥ 40 px breit; passt quer (1280×800) unter 3 Absätze ohne Scrollen
+V32: ∀ Bildschirm (Start, Intro, Seite, Eingabe, Uhr, Urkunde, Eltern-Menü, Rucksack, `eltern.html`) × Geräte-Matrix (Tab S5e quer/hoch/Browser, Fire 7/HD 8/HD 10 App+Silk, iPad, iPad mini, Handy hoch/quer) → ⊥ waagrechter Überlauf, ⊥ Überlappung von Knöpfen/Überschriften, Knöpfe ≥ 40 px, Tafel scrollt nur m. ▼
+V33: im Spiel (Intro, Seite, Urkunde) ∃ Weg zur Startseite ohne Eltern-Menü; Android-Zurück ⊥ schließt App aus dem Spiel heraus
+V34: localStorage wirft → ⊥ leere Seite; Spiel läuft, Hinweis sichtbar
 
 ## §T Aufgaben
 
@@ -160,10 +166,15 @@ T26|x|Mehrere Abenteuer: `abenteuer[]`, Story-Felder, Spielstand je Abenteuer, S
 T27|x|Engine: `eingabe` (Zahl, Hilfen-Folge, `rechnen`-Statistik), `uebergaenge` für Graph/Validator/Simulation; Validator V29|V4,V5,V29,V19
 T28|x|UI: Ziffernblock, SVG-Uhr (`uhr`), Meldung „richtig“|V17,V18,V31
 T29|x|Story Teil 2 „Die verlorenen Zahlen“: Intro + 5 Kapitel, 14 Rechenaufgaben, goldene Zahlen 2–12 (6 & 10 auf Nebenwegen)|V1-V9,V29
-T30|~|Bilder Teil 2 (18) erzeugen, auswählen, exportieren|V15,V24,V25,V28
+T30|x|Bilder Teil 2 (18) erzeugen, auswählen, exportieren|V15,V24,V25,V28
 T31|.|Spieltest Teil 2 m. Finn: zu schwere Aufgaben/Wörter → §B|V8,V29
 
 ## §B Bugs
 
 id|date|cause|fix
 B1|2026-12-19|Prompts m. „signs“, „notice board“, „carved letters“ → FLUX malt englische Fantasie-Wörter („NOTICE“, „ONLIE“) in Bild; Lesespiel ∴ Kind liest Unsinn|V28
+B2|2026-12-20|Intro ohne Leiste → Zahnrad erst nach Intro sichtbar|V33
+B3|2026-12-20|Eltern-Link `position: absolute` im scrollenden Startbildschirm → liegt über Karten|V32
+B4|2026-12-20|Leiste ⊥ Umbruch → < 900 px hochkant ragen Rucksack/Zahnrad raus, Rucksack unerreichbar; Ziffernblock auf Handy 34 px Tasten|V32,V31
+B5|2026-12-20|`.urkunde-seite` `justify-content: center` + overflow → hohe Urkunde oben abgeschnitten, Name unter Zahnrad|V32
+B6|2026-12-20|8″-/Fire-Tablets quer: Antworten unter Rand ohne Hinweis → Kind sieht keine Wahl|V32

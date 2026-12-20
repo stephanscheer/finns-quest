@@ -98,6 +98,7 @@ button { font: inherit; color: inherit; }
 .karte-knoepfe { display: flex; flex-direction: column; gap: 12px; margin-top: auto; }
 .karte .knopf.gross { font-size: 26px; min-height: 64px; padding: 10px 20px; }
 .warnung { background: var(--hinweis); color: var(--tinte); padding: 12px 18px; border-radius: 10px; font-size: 22px; }
+.start-inhalt .warnung { max-width: 904px; margin: 0; }
 .ecke { position: absolute; top: 16px; right: 16px; }
 /* Im Fluss unter den Karten: absolut positioniert lag der Link beim Scrollen über den Karten. */
 .eltern-link {
@@ -144,7 +145,18 @@ button { font: inherit; color: inherit; }
   0% { transform: scale(1.8); box-shadow: 0 0 40px var(--gold); }
   100% { transform: scale(1); box-shadow: none; }
 }
-.kapitelname { flex: 1; text-align: center; font-size: 20px; color: var(--pergament-dunkel); opacity: 0.85; }
+.kapitelname {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+  font-size: 20px;
+  color: var(--pergament-dunkel);
+  opacity: 0.85;
+}
+.leiste > button { flex-shrink: 0; white-space: nowrap; }
 
 .zahnrad {
   position: relative;
@@ -185,7 +197,9 @@ button { font: inherit; color: inherit; }
 /* Hochformat: Bild oben, Text unten */
 @media (orientation: portrait) {
   .inhalt { grid-template-rows: auto 1fr; }
-  .bild { aspect-ratio: 16 / 10; }
+  /* Volle Breite, Höhe 16:10 aber gedeckelt, damit hochkant genug Platz für Text bleibt;
+     Rest füllt der unscharfe Hintergrund. (aspect-ratio + max-height würde die Breite schrumpfen.) */
+  .bild { height: min(62.5vw, 34dvh); }
 }
 
 .bild {
@@ -208,9 +222,11 @@ button { font: inherit; color: inherit; }
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  --tafel-y: 24px;
+  --tafel-x: 28px;
   display: flex;
   flex-direction: column;
-  padding: 24px 28px;
+  padding: var(--tafel-y) var(--tafel-x);
   border-radius: 14px;
   background:
     radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.35), transparent 60%),
@@ -219,6 +235,24 @@ button { font: inherit; color: inherit; }
   box-shadow: inset 0 0 40px rgba(120, 85, 40, 0.35), 0 8px 30px rgba(0, 0, 0, 0.6);
   font-size: var(--schrift);
   line-height: var(--zeile);
+}
+
+/* Unten geht es weiter: Verlauf + Pfeil, klebt am unteren Rand, solange nicht zu Ende gescrollt. */
+.tafel.mehr::after {
+  content: "▼";
+  position: sticky;
+  bottom: 0;
+  flex-shrink: 0;
+  display: grid;
+  place-items: end center;
+  height: 64px;
+  /* Netto 0 Höhe: ändert scrollHeight nicht, sonst flackert die Klasse am unteren Rand. */
+  margin: -64px calc(-1 * var(--tafel-x)) 0;
+  padding-bottom: 6px;
+  background: linear-gradient(rgba(226, 208, 170, 0), var(--pergament-dunkel) 75%);
+  color: var(--gold-dunkel);
+  font-size: 24px;
+  pointer-events: none;
 }
 
 .kapitel-banner {
@@ -406,14 +440,18 @@ button { font: inherit; color: inherit; }
 .schalter input { width: 28px; height: 28px; }
 .schalter small { grid-column: 2; font-size: 15px; color: #8b2b1d; }
 .feld { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 56px; }
-.feld input[type="text"] { font: inherit; padding: 8px 12px; border-radius: 8px; border: 2px solid var(--rand); }
-.auswahl { display: flex; gap: 16px; }
+.feld input[type="text"] { flex: 1 1 160px; min-width: 0; font: inherit; padding: 8px 12px; border-radius: 8px; border: 2px solid var(--rand); }
+.dialog-kopf .knopf { flex-shrink: 0; }
+.auswahl { display: flex; flex-wrap: wrap; column-gap: 16px; }
 .auswahl label { display: flex; align-items: center; gap: 6px; min-height: 48px; }
 .auswahl input { width: 24px; height: 24px; }
 
 /* ── Urkunde ────────────────────────────────────────────────────── */
 
-.urkunde-seite { height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+/* Zentriert über auto-Ränder statt justify-content: center, damit eine hohe Urkunde oben nicht abgeschnitten wird. */
+.urkunde-seite { height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: 24px; }
+.urkunde-seite > :first-child { margin-top: auto; }
+.urkunde-seite > :last-child { margin-bottom: auto; }
 .urkunde {
   width: min(820px, 100%);
   padding: 40px 56px;
@@ -430,6 +468,91 @@ button { font: inherit; color: inherit; }
 .orden { font-weight: 700; color: var(--gold-dunkel); }
 .datum { margin-top: 24px; }
 .unterschrift { font-style: italic; opacity: 0.75; }
+
+/* ── Kleine Bildschirme ─────────────────────────────────────────── */
+
+/* Hochkant unter 900px (Handy, Tablet hochkant): Buchstaben bekommen eine eigene Zeile. */
+@media (orientation: portrait) and (max-width: 899px) {
+  .leiste { flex-wrap: wrap; row-gap: 8px; }
+  .buchstaben { order: 1; width: 100%; justify-content: center; }
+}
+
+/* Handy hochkant */
+@media (max-width: 599px) {
+  :root { --abstand: 10px; --schrift: 22px; }
+  .leiste { gap: 8px; padding: 6px 10px; }
+  .slot { min-width: 36px; height: 42px; font-size: 24px; }
+  .tafel { --tafel-y: 16px; --tafel-x: 14px; }
+  .tasten { gap: 5px; }
+  .taste { min-height: 52px; font-size: 26px; }
+  .start-inhalt { padding-top: 80px; } /* Titel unter dem Zahnrad */
+  .overlay { padding: 8px; }
+  .dialog { padding: 16px; }
+  .urkunde-seite { padding-top: 72px; } /* Urkunde unter dem Zahnrad */
+  .urkunde { padding: 24px 16px; }
+  .urkunde h1 { font-size: 44px; }
+}
+/* Zu schmal für den Kapitelnamen: Platz bleibt, Text verschwindet. */
+@media (max-width: 479px) {
+  .kapitelname { visibility: hidden; }
+}
+
+/* Hochkant auf 7–8″-Tablets (Fire 7/HD 8): Leiste einzeilig ohne Kapitelname, kleineres Bild, engerer Satz. */
+@media (orientation: portrait) and (min-width: 480px) and (max-width: 699px) {
+  .leiste { flex-wrap: nowrap; gap: 8px; padding: 6px 10px; }
+  .buchstaben { order: 0; width: auto; gap: 4px; }
+  .slot { min-width: 34px; height: 42px; font-size: 22px; }
+  .kapitelname { visibility: hidden; }
+}
+@media (orientation: portrait) and (max-height: 1000px) {
+  :root { --zeile: 1.5; }
+  .bild { height: min(62.5vw, 26dvh); }
+  .bild.uhr-bild { height: min(62.5vw, 28dvh); } /* Uhr ist die Aufgabe → etwas größer lassen */
+  .text p { margin-bottom: 0.5em; }
+  .kapitel-banner { flex-direction: row; justify-content: center; align-items: baseline; gap: 0.6em; margin-bottom: 4px; font-size: 0.7em; }
+  .kapitel-banner strong { font-size: 1.3em; }
+  .wahlen { gap: 8px; }
+  .wahl { min-height: 52px; padding: 8px 18px; }
+}
+
+/* Quer mit wenig Höhe (8″-/Fire-Tablets, Tablets im Browser, Handys):
+   flache Leiste, breitere Textspalte, kompaktere Antworten → weniger Scrollen. */
+@media (orientation: landscape) and (max-height: 720px) {
+  :root { --abstand: 10px; --zeile: 1.5; }
+  .text p { margin-bottom: 0.5em; }
+  .leiste { gap: 10px; padding: 4px 10px; }
+  .slot { min-width: 36px; height: 42px; font-size: 24px; }
+  .leiste .knopf { min-height: 44px; }
+  .zahnrad { width: 48px; height: 48px; font-size: 26px; }
+  .inhalt { grid-template-columns: 1fr 1.3fr; }
+  .tafel { --tafel-y: 16px; --tafel-x: 22px; }
+  .kapitel-banner { margin-bottom: 4px; }
+  .wahlen { gap: 8px; }
+  .wahl { min-height: 52px; padding: 8px 18px; }
+  .tasten { gap: 5px; }
+  .taste { min-height: 50px; font-size: 26px; }
+}
+/* Sehr flach (Fire-Tablet im Browser, Handy quer): Textspalte noch breiter, engerer Satz,
+   Kapitel-Banner einzeilig, Ziffernblock in einer Reihe (1–0, ⌫, Prüfen). */
+@media (orientation: landscape) and (max-height: 520px) {
+  :root { --schrift: 22px; --zeile: 1.45; }
+  .inhalt { grid-template-columns: 1fr 1.6fr; }
+  .text p { margin-bottom: 0.45em; }
+  .kapitel-banner { flex-direction: row; justify-content: center; align-items: baseline; gap: 0.6em; font-size: 0.7em; }
+  .kapitel-banner strong { font-size: 1.3em; }
+  .wahl { min-height: 48px; padding: 6px 16px; }
+  .tafel { --tafel-x: 14px; }
+  .ziffernblock { gap: 6px; }
+  .ziffern-anzeige { font-size: 1.3em; }
+  .taste { min-height: 46px; font-size: 24px; }
+}
+/* … und breit genug (Fire-Tablets, nicht Handy): Ziffernblock in einer Reihe, Tasten bleiben ≥ 40 px breit. */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 900px) {
+  .tasten { grid-template-columns: repeat(11, 1fr) 1.3fr; gap: 4px; }
+  .taste { font-size: 22px; }
+  .taste.loeschen { order: 1; }
+  .taste.ok { order: 2; font-size: 15px; }
+}
 
 @media print {
   html, body, #app { height: auto; overflow: visible; background: #fff; }
