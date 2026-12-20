@@ -61,28 +61,42 @@ button { font: inherit; color: inherit; }
 
 /* ── Startbildschirm ────────────────────────────────────────────── */
 
-.start { position: relative; height: 100%; overflow: hidden; }
-.start-bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.55); }
+.start { position: relative; height: 100%; overflow-y: auto; }
 .start-inhalt {
-  position: relative;
-  height: 100%;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 24px;
+  padding: 24px 24px 72px;
   text-align: center;
-  background: radial-gradient(ellipse at center, rgba(21, 17, 13, 0.55), transparent 70%);
 }
 .start h1 {
   margin: 0;
-  font-size: clamp(56px, 10vw, 110px);
+  font-size: clamp(48px, 8vw, 88px);
   letter-spacing: 0.04em;
   color: var(--gold);
   text-shadow: 0 0 24px rgba(230, 184, 79, 0.55), 0 4px 0 #3a2a1c;
 }
-.untertitel { margin: 0 0 32px; font-size: 28px; color: var(--pergament); text-shadow: 0 2px 6px #000; }
-.start-knoepfe { display: flex; flex-direction: column; gap: 16px; min-width: 340px; }
+.abenteuer { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+.karte {
+  width: min(440px, 100%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 2px solid var(--rand);
+  border-radius: 16px;
+  background: linear-gradient(#2a1f16, #1b150f);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+}
+.karte-bild { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.karte-text { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 16px 20px 20px; }
+.karte-teil { margin: 0; font-size: 18px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); }
+.karte h2 { margin: 0; font-size: 28px; line-height: 1.2; }
+.karte-status { margin: 0 0 12px; font-size: 20px; color: var(--pergament-dunkel); opacity: 0.85; }
+.karte-knoepfe { display: flex; flex-direction: column; gap: 12px; margin-top: auto; }
+.karte .knopf.gross { font-size: 26px; min-height: 64px; padding: 10px 20px; }
 .warnung { background: var(--hinweis); color: var(--tinte); padding: 12px 18px; border-radius: 10px; font-size: 22px; }
 .ecke { position: absolute; top: 16px; right: 16px; }
 .eltern-link {
@@ -111,7 +125,8 @@ button { font: inherit; color: inherit; }
 }
 .buchstaben { display: flex; gap: 6px; }
 .slot {
-  width: 42px;
+  min-width: 42px;
+  padding: 0 4px;
   height: 50px;
   display: grid;
   place-items: center;
@@ -273,6 +288,58 @@ button { font: inherit; color: inherit; }
 .wahl .s1 { color: #9cc3ff; }
 .wahl .s2 { color: #ff9c8f; }
 
+/* Ziffernblock: 2 Reihen, damit er im Querformat unter den Text passt */
+.ziffernblock { display: flex; flex-direction: column; gap: 10px; }
+.ziffern-zeile { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.ziffern-anzeige {
+  min-width: 3.6em;
+  padding: 2px 16px;
+  border: 3px solid var(--gold-dunkel);
+  border-radius: 12px;
+  background: #fffaf0;
+  font-size: 1.5em;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.3;
+}
+.ziffern-anzeige.leer { color: var(--rand); }
+.ziffern-einheit { font-size: 1.1em; }
+.tasten { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.taste {
+  min-height: 60px;
+  border: 2px solid var(--rand);
+  border-radius: 12px;
+  background: linear-gradient(var(--holz-hell), var(--holz));
+  color: var(--pergament);
+  font-size: 30px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.taste:active { filter: brightness(1.25); transform: translateY(1px); }
+.taste.ok { font-size: 20px; border-color: var(--gold-dunkel); background: linear-gradient(#7a5a22, #4d3814); }
+.taste.ok:disabled { opacity: 0.4; }
+
+/* Analoge Uhr statt Bild */
+.uhr-bild { display: grid; place-items: center; background: radial-gradient(#3a2a1c, #15110d); }
+.uhr { width: min(90%, 420px); height: auto; max-height: 92%; }
+.uhr-rand { fill: var(--gold-dunkel); }
+.uhr-blatt { fill: var(--pergament); }
+.uhr-strich { stroke: var(--tinte); stroke-width: 1.5; }
+.uhr-strich.gross { stroke-width: 4; }
+.uhr-zahl {
+  fill: var(--tinte);
+  stroke: var(--pergament);
+  stroke-width: 5px;
+  paint-order: stroke;
+  font-size: 22px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.uhr-stunde { stroke: var(--tinte); }
+.uhr-minute { stroke: var(--silbe-rot); }
+.uhr-mitte { fill: var(--tinte); }
+
 /* Über dem Bild, nicht über dem Text */
 .toast {
   position: fixed;
@@ -320,6 +387,10 @@ button { font: inherit; color: inherit; }
 .dialog.breit { max-width: 760px; width: 100%; font-size: 20px; }
 .dialog h2 { margin: 0 0 12px; }
 .dialog h3 { margin: 24px 0 8px; font-size: 20px; color: var(--gold-dunkel); text-transform: uppercase; letter-spacing: 0.08em; }
+.dialog h4 { margin: 16px 0 6px; font-size: 18px; }
+.dialog-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dialog-kopf h2 { margin: 0; }
+.eltern-abenteuer { margin-top: 24px; padding-top: 4px; border-top: 2px solid var(--pergament-dunkel); }
 .dialog .knopf { color: var(--pergament); }
 .klein { font-size: 16px; opacity: 0.8; }
 

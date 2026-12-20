@@ -1,43 +1,6 @@
-import { intro } from "./intro";
-import { kapitel1 } from "./kapitel1";
-import { kapitel2 } from "./kapitel2";
-import { kapitel3 } from "./kapitel3";
-import { kapitel4 } from "./kapitel4";
-import { kapitel5 } from "./kapitel5";
-import type { Seite, Story } from "./types";
+import { teil1 } from "./teil1";
+import { teil2 } from "./teil2";
+import type { Story } from "./types";
 
-const alleSeiten: Seite[] = [...kapitel1, ...kapitel2, ...kapitel3, ...kapitel4, ...kapitel5];
-
-export const story: Story = {
-  titel: "Finns Quest",
-  start: "k1-start",
-  intro,
-  kapitel: [
-    { nr: 1, titel: "Die Karte", start: "k1-start" },
-    { nr: 2, titel: "Der Wörterwald", start: "k2-start" },
-    { nr: 3, titel: "Der Brückentroll", start: "k3-start" },
-    { nr: 4, titel: "Die Nebelburg", start: "k4-start" },
-    { nr: 5, titel: "Krakel", start: "k5-start" },
-  ],
-  zauberwort: [
-    { id: "F", zeichen: "F" },
-    { id: "R", zeichen: "R" },
-    { id: "E1", zeichen: "E" },
-    { id: "U", zeichen: "U" },
-    { id: "N", zeichen: "N" },
-    { id: "D", zeichen: "D" },
-    { id: "E2", zeichen: "E" },
-  ],
-  gegenstaende: [
-    { id: "laterne", name: "Laterne" },
-    { id: "seil", name: "Seil" },
-    { id: "truhenschluessel", name: "Kleiner Schlüssel" },
-    { id: "karte", name: "Karte" },
-    { id: "brot", name: "Brot" },
-    { id: "schluessel", name: "Eiserner Schlüssel" },
-  ],
-  seiten: Object.fromEntries(alleSeiten.map((s) => [s.id, s])),
-};
-
-/** Bild der Startseite (Titelbild). */
-export const TITELBILD = "k1-karte";
+/** Alle Abenteuer in Startseiten-Reihenfolge. */
+export const abenteuer: Story[] = [teil1, teil2];

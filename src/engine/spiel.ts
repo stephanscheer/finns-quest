@@ -1,7 +1,7 @@
 import type { Story, Wahl } from "../story/types";
 import type { Spielstand } from "./speicher";
 import { seitenWoerter } from "./text";
-import { betrete, seiteVon, startZustand, waehle, type Zustand } from "./zustand";
+import { betrete, gehe, hilfe, seiteVon, startZustand, waehle, type Zustand } from "./zustand";
 
 /** V20: Wörter einer Seite zählen nur beim ersten Besuch. */
 function besuche(story: Story, stand: Spielstand, z: Zustand): Spielstand {
@@ -37,6 +37,19 @@ export function waehleAntwort(story: Story, stand: Spielstand, wahl: Wahl): { st
   const { zustand, hinweis } = waehle(story, stand.zustand, wahl);
   if (hinweis !== undefined) return { stand, hinweis };
   return { stand: besuche(story, stand, zustand) };
+}
+
+/**
+ * Zahl auf einer Eingabe-Seite prüfen. `fehlversuche` = falsche Eingaben bisher auf dieser Seite.
+ * Falsch → Hilfe (V29: spätestens die letzte nennt die Lösung). Richtig → weiter, Fehlversuche werden gemerkt.
+ */
+export function gibZahlEin(story: Story, stand: Spielstand, wert: number, fehlversuche: number): { stand: Spielstand; hilfe?: string } {
+  const seite = seiteVon(story, stand.zustand.seite);
+  const eingabe = seite.eingabe;
+  if (!eingabe) throw new Error(`Seite ${seite.id} hat keine Eingabe`);
+  if (wert !== eingabe.loesung) return { stand, hilfe: hilfe(eingabe, fehlversuche) };
+  const rechnen = { ...stand.rechnen, [seite.id]: stand.rechnen?.[seite.id] ?? fehlversuche };
+  return { stand: besuche(story, { ...stand, rechnen }, gehe(story, stand.zustand, eingabe).zustand) };
 }
 
 /** V26: Kapitel-Sprung startet mit leerem Zustand am Kapitelanfang; Statistik bleibt erhalten. */

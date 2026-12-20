@@ -1,5 +1,5 @@
-import { falsch, weiter } from "./helfer";
-import type { Seite } from "./types";
+import { falsch, weiter } from "../helfer";
+import type { Seite } from "../types";
 
 export const kapitel3: Seite[] = [
   {

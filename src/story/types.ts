@@ -22,15 +22,33 @@ export type Wahl = {
   effekte?: Effekt[];
 };
 
+/** Zahl eintippen statt Antwort wählen (Mathe-Rätsel). */
+export type Eingabe = {
+  /** Ganze Zahl 0–999 (Ziffernblock hat 3 Stellen). */
+  loesung: number;
+  /** Wird hinter dem Eingabefeld angezeigt, z.B. "Euro". */
+  einheit?: string;
+  ziel: string;
+  /** Hilfe nach dem 1., 2., … Fehlversuch; danach bleibt die letzte. V29: die letzte nennt die Lösung. */
+  hilfen: string[];
+  effekte?: Effekt[];
+};
+
+/** Analoge Uhr, die statt des Bildes gezeigt wird. */
+export type Uhr = { stunde: number; minute: 0 | 15 | 30 | 45 };
+
 export type Seite = {
   id: string;
   kapitel: number;
   /** Dateiname ohne Endung in public/img/ */
   bild?: string;
   bildAlt?: string;
+  uhr?: Uhr;
   text: string[];
   beimBetreten?: Effekt[];
+  /** [] ⇔ `ende` oder `eingabe` gesetzt (V5) */
   wahl: Wahl[];
+  eingabe?: Eingabe;
   ende?: "gut" | "super";
 };
 
@@ -52,7 +70,26 @@ export type Gegenstand = {
 };
 
 export type Story = {
+  /** Kurz-id, z.B. "teil1" */
+  id: string;
+  /** Nummer auf der Startseite: "Teil 1" */
+  teil: number;
   titel: string;
+  /** Bild der Abenteuer-Karte auf der Startseite */
+  titelbild: string;
+  /** localStorage-Schlüssel des Spielstands; V30: nie ändern, sonst ist der Spielstand weg */
+  speicher: string;
+  urkunde: {
+    /** Satz nach dem Namen: "hat … gerettet." */
+    text: string;
+    /** Zusatzzeile, wenn alles aus `zauberwort` gefunden wurde */
+    orden: string;
+    unterschrift: string;
+  };
+  /** Name der Sammel-Leiste, z.B. "Goldene Buchstaben" */
+  sammlung: string;
+  /** Meldung beim Fund, z.B. (z) => `Du hast ein ${z} gefunden!` */
+  fund: (zeichen: string) => string;
   start: string;
   intro: Folie[];
   kapitel: Kapitel[];

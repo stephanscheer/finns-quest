@@ -1,13 +1,15 @@
 import type { Story } from "../story/types";
 import { zustandsGraph } from "./graph";
 import { seitenWoerter, woerter } from "./text";
-import { betrete, schluessel, seiteVon, sichtbareWahlen, startZustand, waehle } from "./zustand";
+import { betrete, gehe, schluessel, seiteVon, sichtbareWahlen, startZustand, waehle } from "./zustand";
 
 export const WOERTER_PRO_MINUTE = 40;
 /** Zeit fürs Bild ansehen, 2 s Wartezeit und Antwort wählen. */
 export const SEKUNDEN_PRO_SEITE = 12;
+/** Nachdenken und Eintippen bei einer Rechenaufgabe. */
+export const SEKUNDEN_PRO_AUFGABE = 60;
 
-export type Durchlauf = { woerter: number; seiten: number; ende: string };
+export type Durchlauf = { woerter: number; seiten: number; aufgaben: number; ende: string };
 
 /** Kleiner deterministischer Zufallsgenerator (mulberry32). */
 export function zufall(seed: number): () => number {
@@ -21,7 +23,10 @@ export function zufall(seed: number): () => number {
   };
 }
 
-/** Ein Durchlauf mit zufälligen Antworten. Falsche Rätsel-Antworten werden je Besuch nur einmal versucht. */
+/**
+ * Ein Durchlauf mit zufälligen Antworten. Falsche Rätsel-Antworten werden je Besuch nur einmal versucht.
+ * Eingaben (Mathe) gelingen im ersten Versuch.
+ */
 export function simuliere(story: Story, rnd: () => number, maxSchritte = 5000): Durchlauf {
   let z = betrete(story, startZustand(story.start), story.start);
   const besucht = new Set<string>();
@@ -33,7 +38,14 @@ export function simuliere(story: Story, rnd: () => number, maxSchritte = 5000): 
       besucht.add(seite.id);
       woerterGesamt += seitenWoerter(seite);
     }
-    if (seite.ende) return { woerter: woerterGesamt, seiten: besucht.size, ende: seite.ende };
+    if (seite.ende) {
+      const aufgaben = [...besucht].filter((id) => story.seiten[id]?.eingabe).length;
+      return { woerter: woerterGesamt, seiten: besucht.size, aufgaben, ende: seite.ende };
+    }
+    if (seite.eingabe) {
+      z = gehe(story, z, seite.eingabe).zustand;
+      continue;
+    }
     let wahlen = sichtbareWahlen(seite, z);
     for (;;) {
       const w = wahlen[Math.floor(rnd() * wahlen.length)]!;
@@ -72,6 +84,6 @@ export function kuerzesterWeg(story: Story): { woerter: number; seiten: number }
   throw new Error("Kein Ende erreichbar");
 }
 
-export function minuten(woerterAnzahl: number, seiten: number): number {
-  return woerterAnzahl / WOERTER_PRO_MINUTE + (seiten * SEKUNDEN_PRO_SEITE) / 60;
+export function minuten(woerterAnzahl: number, seiten: number, aufgaben = 0): number {
+  return woerterAnzahl / WOERTER_PRO_MINUTE + (seiten * SEKUNDEN_PRO_SEITE + aufgaben * SEKUNDEN_PRO_AUFGABE) / 60;
 }

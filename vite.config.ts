@@ -22,7 +22,7 @@ export default defineConfig({
       manifest: {
         name: "Finns Quest",
         short_name: "Finns Quest",
-        description: "Ein Lese-Abenteuer im Land der verlorenen Buchstaben",
+        description: "Lese-Abenteuer mit Rätseln für Kinder in der 2. Klasse",
         lang: "de",
         start_url: "./",
         scope: "./",

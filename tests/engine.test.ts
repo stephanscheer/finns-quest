@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { lintStory } from "../src/engine/lint";
 import { pruefeStory } from "../src/engine/validator";
-import { springeZuKapitel, merkeNachgefragt, neuesSpiel, waehleAntwort } from "../src/engine/spiel";
+import { gibZahlEin, springeZuKapitel, merkeNachgefragt, neuesSpiel, waehleAntwort } from "../src/engine/spiel";
 import { saetze, woerter } from "../src/engine/text";
 import { sichtbareWahlen } from "../src/engine/zustand";
 import { falsch, weiter } from "../src/story/helfer";
@@ -9,7 +9,14 @@ import type { Seite, Story } from "../src/story/types";
 
 function mini(seiten: Seite[], extra: Partial<Story> = {}): Story {
   return {
+    id: "test",
+    teil: 1,
     titel: "Test",
+    titelbild: "test",
+    speicher: "test.save",
+    urkunde: { text: "", orden: "", unterschrift: "" },
+    sammlung: "Buchstaben",
+    fund: (z) => z,
     start: seiten[0]!.id,
     intro: [],
     kapitel: [{ nr: 1, titel: "Eins", start: seiten[0]!.id }],
@@ -62,6 +69,21 @@ describe("Validator", () => {
     );
     expect(f.some((x) => x.startsWith("V5: ende"))).toBe(true);
     expect(f.some((x) => x.startsWith("V6: a"))).toBe(true);
+  });
+
+  test("V4, V5: Seite mit Eingabe braucht keine Wahl; Ziel der Eingabe muss existieren", () => {
+    const eingabe = { loesung: 7, ziel: "ende", hilfen: ["Zähl nach.", "Es ist 7."] };
+    expect(pruefeStory(mini([s("a", [], { eingabe }), s("ende", [], { ende: "gut" })]))).toEqual([]);
+    const f = pruefeStory(mini([s("a", [], { eingabe: { ...eingabe, ziel: "weg" } }), s("ende", [], { ende: "gut" })]));
+    expect(f.some((x) => x.startsWith("V1: a → Eingabe"))).toBe(true);
+  });
+
+  test("V29: letzte Hilfe muss die Lösung nennen, mindestens 2 Hilfen", () => {
+    const ende = s("ende", [], { ende: "gut" });
+    const ohneLoesung = pruefeStory(mini([s("a", [], { eingabe: { loesung: 12, ziel: "ende", hilfen: ["Zähl nach.", "Es sind 1 und 2."] } }), ende]));
+    expect(ohneLoesung.some((x) => x.startsWith("V29: a → Eingabe: letzte Hilfe"))).toBe(true);
+    const eineHilfe = pruefeStory(mini([s("a", [], { eingabe: { loesung: 3, ziel: "ende", hilfen: ["Es ist 3."] } }), ende]));
+    expect(eineHilfe.some((x) => x.startsWith("V29: a → Eingabe: mindestens 2"))).toBe(true);
   });
 
   test("V26: Kapitelstart mit leerem Zustand darf nicht hängen", () => {
@@ -132,6 +154,21 @@ describe("Spielablauf", () => {
     st = waehleAntwort(story, st, story.seiten.b!.wahl[1]!).stand;
     expect(st.zustand.seite).toBe("ende");
     expect(st.beendet).toBeTypeOf("string");
+  });
+
+  test("Eingabe: falsche Zahl → Hilfen der Reihe nach, letzte bleibt; richtige Zahl → weiter mit Effekten", () => {
+    const rechnen = mini([
+      s("a", [], { eingabe: { loesung: 6, ziel: "ende", effekte: [{ buchstabe: "A" }], hilfen: ["Eins.", "Zwei.", "Es ist 6."] } }),
+      s("ende", [], { ende: "gut" }),
+    ]);
+    const st = neuesSpiel(rechnen);
+    expect([0, 1, 2, 5].map((n) => gibZahlEin(rechnen, st, 4, n).hilfe)).toEqual(["Eins.", "Zwei.", "Es ist 6.", "Es ist 6."]);
+    expect(gibZahlEin(rechnen, st, 4, 0).stand).toBe(st);
+    const fertig = gibZahlEin(rechnen, st, 6, 2);
+    expect(fertig.hilfe).toBeUndefined();
+    expect(fertig.stand.zustand).toMatchObject({ seite: "ende", buchstaben: ["A"] });
+    expect(fertig.stand.rechnen).toEqual({ a: 2 });
+    expect(fertig.stand.beendet).toBeTypeOf("string");
   });
 
   test("V26: Kapitel-Sprung leert Zustand, behält Statistik", () => {

@@ -2,11 +2,11 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { lintStory } from "../src/engine/lint";
 import { pruefeStory } from "../src/engine/validator";
-import { story } from "../src/story";
+import { abenteuer } from "../src/story";
 import { langeWoerter } from "../src/story/langeWoerter";
 
-describe("Story Finns Quest", () => {
-  test("V1–V7, V26: Struktur, Erreichbarkeit, keine Sackgassen", () => {
+describe.each(abenteuer.map((s) => [`Teil ${s.teil}: ${s.titel}`, s] as const))("%s", (_, story) => {
+  test("V1–V7, V26, V29: Struktur, Erreichbarkeit, keine Sackgassen", () => {
     expect(pruefeStory(story)).toEqual([]);
   });
 
@@ -16,11 +16,20 @@ describe("Story Finns Quest", () => {
 
   test("V15: jedes Bild existiert als webp", () => {
     const bilder = new Set([
+      story.titelbild,
       ...story.intro.map((f) => f.bild),
       ...Object.values(story.seiten).flatMap((s) => (s.bild ? [s.bild] : [])),
     ]);
     const fehlend = [...bilder].filter((b) => !existsSync(`public/img/${b}.webp`));
     expect(fehlend).toEqual([]);
+  });
+});
+
+describe("Abenteuer", () => {
+  test("V30: jedes Abenteuer speichert unter eigenem Schlüssel; Teil 1 behält den alten", () => {
+    const schluessel = abenteuer.map((s) => s.speicher);
+    expect(new Set(schluessel).size).toBe(schluessel.length);
+    expect(abenteuer.find((s) => s.id === "teil1")?.speicher).toBe("finns-quest.save.v1");
   });
 
   test("V25: jedes exportierte Bild hat Prompt und gewählten Seed, ≤ 300 KB", () => {

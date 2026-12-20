@@ -3,6 +3,7 @@
 ## §G Ziel
 
 Browser-Textadventure für Finn (8, 2. Klasse) → Lesen üben durch Lesen-müssen. Intro m. Bildern, dann Seiten m. kurzem Text + Antwortwahl. Spielzeit v1 ≈ 1–1,5 h, erweiterbar → 3 h.
+Teil 2 „Die verlorenen Zahlen“ (Stephan 2026-12-20): eigenes Abenteuer, Lesen + Mathe-Rätsel (Zahl eintippen). Themen Stand 2. Klasse: Plus/Minus bis 100, Geld, Malnehmen/Teilen (2er-, 5er-, 10er-Reihe), Uhrzeit (volle/halbe Stunde), Zahlenfolgen.
 
 ## §C Rahmen
 
@@ -32,6 +33,8 @@ Browser-Textadventure für Finn (8, 2. Klasse) → Lesen üben durch Lesen-müss
 - UI-Stil passend: ⊥ Comic-Schriften, ⊥ Regenbogenfarben; ruhige, dunkle Abenteuer-Optik (Pergament/Karte, Holz, Nacht), Text auf hellem Grund gut lesbar.
 - Ton Text: einfache Wörter, aber ⊥ kindisch. Finn mutig & clever, ⊥ Verniedlichungen-Flut.
 - Story: Finn findet auf Omas Dachboden Karte ins Land Lesanien. Buchstabendieb klaut Buchstaben → Schilder, Bücher, Zaubersprüche kaputt. Finn sammelt Buchstaben zurück. Kapitel: 1 Dachboden & Karte, 2 Wörterwald, 3 Fluss & Brückentroll (Rätsel), 4 Nebelburg, 5 Buchstabendieb (Finale, versöhnlich).
+- Teil 2: Winter bei Oma; Krakel (jetzt Freund) ruft per Brief. Zahlhausen: Elster Glitzer hat goldene Zahlen 2, 4, 6, 8, 10, 12 der Turmuhr geholt, weil sie im Winter allein ist. Kapitel: 1 Die stille Uhr (Markt), 2 Die Backstube, 3 Die Zahlenbrücke (Zwerge Zipp & Zapp), 4 Der Glitzerwald, 5 Glitzer (Finale versöhnlich: Glitzer wird Uhrvogel). Teile unabhängig spielbar, ⊥ Sperre.
+- Rechenaufgaben: Zahl über Ziffernblock (0–999), ⊥ Auswahl-Knöpfe (Raten). Uhr-Aufgaben zeigen SVG-Uhr statt FLUX-Bild (V28: FLUX malt falsche Ziffern).
 - Nicht-Ziele v1: Freitext-Eingabe/Parser, Sound/Musik, Mehrspieler, Ranglisten, In-App-Käufe, Story-Editor-UI.
 
 ## §I Schnittstellen
@@ -41,10 +44,11 @@ cmd: `npm run build` → `dist/` statisch
 cmd: `npm run preview -- --host` → LAN-URL fürs Tablet
 cmd: `npm run check` → `tsc --noEmit`
 cmd: `npm test` → Vitest inkl. Story-Validator & Text-Lint
-cmd: `npm run stats` → stdout: Seiten, Wörter gesamt, Wörter kürzester/längster Pfad, geschätzte Spielzeit @ 40 WpM
+cmd: `npm run stats` → stdout je Abenteuer: Seiten, Rechenaufgaben, Wörter gesamt, Wörter kürzester/längster Pfad, geschätzte Spielzeit @ 40 WpM + 12 s/Seite + 60 s/Aufgabe
 
-data: `src/story/kapitel<N>.ts` → `Seite[]`; `src/story/intro.ts` → `Folie[]`
-data: `src/story/index.ts` → `Story { titel, start, intro: Folie[], kapitel: {nr,titel,start}[], zauberwort: {id,zeichen}[], gegenstaende: {id,name}[], seiten: Record<id, Seite> }`
+data: `src/story/teil<T>/kapitel<N>.ts` → `Seite[]`; `src/story/teil<T>/intro.ts` → `Folie[]`; `src/story/teil<T>/index.ts` → `Story`
+data: `src/story/index.ts` → `abenteuer: Story[]` (Startseiten-Reihenfolge)
+data: `Story { id, teil, titel, titelbild, speicher, urkunde: {text, orden, unterschrift}, sammlung, fund(zeichen), start, intro: Folie[], kapitel: {nr,titel,start}[], zauberwort: {id,zeichen}[], gegenstaende: {id,name}[], seiten: Record<id, Seite> }`
 
 schema:
 ```ts
@@ -53,11 +57,15 @@ type Seite = {
   kapitel: number;
   bild?: string;           // Dateiname in public/img/, ohne Pfad
   bildAlt?: string;        // ! wenn bild gesetzt
+  uhr?: Uhr;               // statt Bild: SVG-Uhr
   text: string[];          // Absätze
   beimBetreten?: Effekt[];
-  wahl: Wahl[];            // [] ⇔ ende gesetzt
+  wahl: Wahl[];            // [] ⇔ ende | eingabe gesetzt
+  eingabe?: Eingabe;       // Zahl eintippen statt wählen
   ende?: "gut" | "super";  // nur positive Enden
 };
+type Eingabe = { loesung: number /* 0–999 */; einheit?: string; ziel: string; hilfen: string[] /* ≥ 2, letzte nennt Lösung */; effekte?: Effekt[] };
+type Uhr = { stunde: number /* 1–12 */; minute: 0 | 15 | 30 | 45 };
 type Wahl = {
   text: string;
   ziel?: string;           // Seiten-id; fehlt → bleibt auf Seite (Rätsel falsch)
@@ -69,14 +77,15 @@ type Effekt = { setze: string } | { loesche: string } | { nimm: string } | { gib
 type Bedingung = { flag: string } | { hat: string } | { buchstabe: string } | { nicht: Bedingung } | { alle: Bedingung[] };
 ```
 
-store: `localStorage["finns-quest.save.v1"]` → `{ v: 1, zustand: { seite, flags[], inventar[], buchstaben[] }, introFertig, besucht[], gelesenWoerter, spielzeitSek, nachgefragt: Record<wort, anzahl>, beendet? }`
+store: `localStorage[Story.speicher]` → `{ v: 1, zustand: { seite, flags[], inventar[], buchstaben[] }, introFertig, besucht[], gelesenWoerter, spielzeitSek, nachgefragt: Record<wort, anzahl>, rechnen?: Record<seiteId, fehlversuche>, beendet? }`; Teil 1 `finns-quest.save.v1`, Teil 2 `finns-quest.save.teil2.v1`
 store: `localStorage["finns-quest.settings.v1"]` → `{ schriftGroesse, silbenFarben, wortVorlesen, zufallsReihenfolge, name }`
 
-ui: Startbildschirm → "Neues Spiel" | "Weiterspielen"; Link "Für Eltern: Anleitung" → `eltern.html`
+ui: Startbildschirm → Karte je Abenteuer (Bild, "Teil N", Titel, Stand) m. "Weiterspielen" | "Urkunde ansehen" | "Neues Spiel"; Link "Für Eltern: Anleitung" → `eltern.html`
+ui: Eingabe-Seite → Anzeige + Einheit, Tasten 1–5 ⌫ / 6–0 "Prüfen" (2 Reihen); falsch → nächste Hilfe im Hinweis-Kasten, Anzeige leer; richtig → Meldung „N ist richtig!“, weiter
 page: `eltern.html` (2. Vite-Eingang, Stil `src/eltern.css`, Basis `src/basis.css`) → Eltern-Anleitung: was, installieren, spielen, Eltern-Menü, Spielstand, Tipps; ⊥ Link aufs Repo
 ui: Intro → Bild-Folien m. je 1–3 Sätzen, "Weiter"-Knopf
 ui: Seite → Bild (opt.) + Text + Wahl-Knöpfe + Rucksack (Inventar) + Buchstaben-Leiste
-ui: Eltern-Menü → Zahnrad 3 s gedrückt halten → Einstellungen, Statistik, Spielstand löschen, Kapitel springen
+ui: Eltern-Menü → Zahnrad 3 s gedrückt halten → Einstellungen; je Abenteuer: Statistik (inkl. Rechenaufgaben gelöst / im 1. Versuch), vorgelesene Wörter, Kapitel springen, Spielstand löschen
 api: Web Speech `speechSynthesis` `de-DE` → nur Einzelwort bei Antippen
 
 assets: `public/img/*.webp`, `src/assets/fonts/Andika-*.woff2` (gebündelt, Lizenz `public/fonts/OFL.txt`), `public/icons/*.png` (App-Icon 192/512 + maskable)
@@ -90,8 +99,8 @@ data: `docs/bilder.json` → `{ stil, figuren: Record<name, text>, bilder: [{ id
 V1: ∀ `wahl.ziel` ∈ `seiten`; `start` ∈ `seiten`
 V2: ∀ Seite erreichbar von `start` (BFS über (Seite, Zustand))
 V3: ∀ erreichbarer (Seite, Zustand) → ∃ Pfad zu Seite m. `ende`. ⊥ Sackgasse, ⊥ Softlock
-V4: ∀ erreichbarer (Seite, Zustand) ohne `ende` → ≥ 1 sichtbare Wahl m. `ziel`
-V5: `wahl = []` ⇔ `ende` gesetzt
+V4: ∀ erreichbarer (Seite, Zustand) ohne `ende` → ≥ 1 Übergang (sichtbare Wahl m. `ziel` | `eingabe`)
+V5: `wahl = []` ⇔ `ende` | `eingabe` gesetzt; ⊥ `ende` & `eingabe` zugleich
 V6: Wahl ohne `ziel` → `hinweis` !
 V7: ⊥ Game Over, ⊥ negatives Ende; ∀ `ende` ∈ {"gut","super"}
 V8: Satz ≤ 14 Wörter; Absatz ≤ 3 Sätze; Seite ≤ 70 Wörter; Wahl-Text ≤ 10 Wörter. Verstoß → Test rot
@@ -115,6 +124,9 @@ V25: ∀ `public/img/<id>.webp` → Eintrag in `docs/bilder.json` m. Prompt & ge
 V26: Kapitel-Sprung (Eltern-Menü) = leerer Zustand ab `kapitel[n].start` → V3 & V4 gelten auch von dort
 V27: Eltern-Menü zeigt Wörter, die Finn sich vorlesen ließ (`nachgefragt`), häufigste zuerst
 V28: ∀ gewähltes Bild ⊥ lesbare Schrift (FLUX erfindet Fantasie-Wörter → Lesekind liest Unsinn). Szenen ⊥ Schilder/Aushänge/Tafeln m. Text; nötig → „plain“, „blank“, „empty“ + Sichtprüfung vor `gewaehlt`
+V29: ∀ `eingabe` → `hilfen` ≥ 2 & letzte Hilfe nennt `loesung` als Zahl → ⊥ Softlock bei Rechnen; Hilfe n nach n-tem Fehlversuch, danach bleibt letzte
+V30: ∀ Abenteuer eigener `speicher`-Schlüssel, paarweise ≠; Teil 1 bleibt `finns-quest.save.v1` (Spielstände auf Tablet überleben Updates)
+V31: Ziffernblock-Tasten ≥ 56 px hoch, passt quer (1280×800) unter 3 Absätze ohne Scrollen
 
 ## §T Aufgaben
 
@@ -144,6 +156,12 @@ T22|.|Spieltest gesamt m. Finn; zu schwere Wörter/Seiten notieren → §B|V8,V9
 T23|~|PWA: Manifest, App-Icon (maskable), Service Worker; Installation auf Tab S5e via Chrome|I.pwa,V23
 T24|x|Stilprobe: 7 Stile × 2 Seeds Dachboden-Szene → Stephan wählt Stil → Grundprompt fix in `docs/bildstil.md`|V24
 T25|x|Eltern-Anleitung `eltern.html` + Link auf Startbildschirm; offline im Precache|I.page,I.ui
+T26|x|Mehrere Abenteuer: `abenteuer[]`, Story-Felder, Spielstand je Abenteuer, Startseite m. Karten, Eltern-Menü & Urkunde je Abenteuer|V30,I.data,I.store,I.ui
+T27|x|Engine: `eingabe` (Zahl, Hilfen-Folge, `rechnen`-Statistik), `uebergaenge` für Graph/Validator/Simulation; Validator V29|V4,V5,V29,V19
+T28|x|UI: Ziffernblock, SVG-Uhr (`uhr`), Meldung „richtig“|V17,V18,V31
+T29|x|Story Teil 2 „Die verlorenen Zahlen“: Intro + 5 Kapitel, 14 Rechenaufgaben, goldene Zahlen 2–12 (6 & 10 auf Nebenwegen)|V1-V9,V29
+T30|~|Bilder Teil 2 (18) erzeugen, auswählen, exportieren|V15,V24,V25,V28
+T31|.|Spieltest Teil 2 m. Finn: zu schwere Aufgaben/Wörter → §B|V8,V29
 
 ## §B Bugs
 

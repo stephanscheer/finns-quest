@@ -1,4 +1,4 @@
-import type { Folie } from "./types";
+import type { Folie } from "../types";
 
 export const intro: Folie[] = [
   {

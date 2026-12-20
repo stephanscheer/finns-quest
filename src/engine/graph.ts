@@ -1,5 +1,5 @@
 import type { Story } from "../story/types";
-import { betrete, schluessel, seiteVon, sichtbareWahlen, startZustand, waehle, type Zustand } from "./zustand";
+import { betrete, gehe, schluessel, seiteVon, startZustand, uebergaenge, type Zustand } from "./zustand";
 
 export type Knoten = { zustand: Zustand; nach: string[] };
 
@@ -13,9 +13,8 @@ export function zustandsGraph(story: Story, starts: string[], maxZustaende = 200
     if (graph.has(k)) continue;
     if (graph.size >= maxZustaende) throw new Error(`Mehr als ${maxZustaende} Zustände – Story-Zustand explodiert`);
     const nach: string[] = [];
-    for (const w of sichtbareWahlen(seiteVon(story, z.seite), z)) {
-      if (!w.ziel) continue;
-      const n = waehle(story, z, w).zustand;
+    for (const weg of uebergaenge(seiteVon(story, z.seite), z)) {
+      const n = gehe(story, z, weg).zustand;
       nach.push(schluessel(n));
       offen.push(n);
     }

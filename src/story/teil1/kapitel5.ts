@@ -1,5 +1,5 @@
-import { weiter } from "./helfer";
-import type { Bedingung, Seite } from "./types";
+import { weiter } from "../helfer";
+import type { Bedingung, Seite } from "../types";
 
 const alleBuchstaben: Bedingung = {
   alle: ["F", "R", "E1", "U", "N", "D", "E2"].map((b) => ({ buchstabe: b })),

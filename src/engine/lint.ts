@@ -44,6 +44,7 @@ export function lintStory(story: Story, langeWoerter: ReadonlySet<string>): stri
       pruefeWoerter(s.id, w.text);
       if (w.hinweis) pruefeAbsaetze(`${s.id} Hinweis`, [w.hinweis]);
     }
+    s.eingabe?.hilfen.forEach((h, i) => pruefeAbsaetze(`${s.id} Hilfe ${i + 1}`, [h]));
   }
   return fehler;
 }

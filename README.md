@@ -1,6 +1,9 @@
-# Finns Quest – Das Land der verlorenen Buchstaben
+# Finns Quest
 
-Ein Lese-Abenteuer für Kinder in der 2. Klasse. Finn findet auf Omas Dachboden eine Karte ins Land Lesanien, in dem der Kobold Krakel die Buchstaben stiehlt. Wer weiterkommen will, muss lesen: Jede Seite endet mit Antworten zur Auswahl, Rätsel lassen sich nur durch genaues Lesen lösen. Ein typischer Durchlauf dauert gut eine Stunde.
+Lese-Abenteuer für Kinder in der 2. Klasse, in zwei Teilen. Wer weiterkommen will, muss lesen: Jede Seite endet mit Antworten zur Auswahl, Rätsel lassen sich nur durch genaues Lesen lösen. Ein typischer Durchlauf dauert je Teil gut eine Stunde.
+
+- **Teil 1: Das Land der verlorenen Buchstaben.** Finn findet auf Omas Dachboden eine Karte ins Land Lesanien, in dem der Kobold Krakel die Buchstaben stiehlt.
+- **Teil 2: Die verlorenen Zahlen.** In Zahlhausen steht die Turmuhr still, weil die Elster Glitzer ihre goldenen Zahlen geholt hat. Dazu kommen 14 Mathe-Rätsel (Plus/Minus bis 100, Geld, Malnehmen und Teilen, Uhrzeit, Zahlenfolgen), bei denen das Kind die Zahl auf einem Ziffernblock eintippt.
 
 **Spielen:** https://stephanscheer.github.io/finns-quest/
 
@@ -46,7 +49,8 @@ npm run build    # fertige App nach dist/
 
 | Pfad | Inhalt |
 |---|---|
-| `src/story/` | Die Geschichte: Intro und ein Modul pro Kapitel |
+| `src/story/teil<N>/` | Ein Abenteuer: `index.ts` (Titel, Kapitel, Schätze, Speicher-Schlüssel), `intro.ts`, ein Modul pro Kapitel |
+| `src/story/index.ts` | Liste aller Abenteuer für die Startseite |
 | `src/engine/` | Spiellogik, Speichern, Prüfung der Geschichte (`validator.ts`, `lint.ts`) |
 | `src/ui/` | Oberfläche, Eltern-Menü, Urkunde, Silben, Vorlesen |
 | `public/img/` | Die Bilder als WebP |
@@ -56,9 +60,28 @@ npm run build    # fertige App nach dist/
 
 ### Geschichte bearbeiten
 
-Jede Seite ist ein Objekt in `src/story/kapitel<N>.ts`: `id`, `text` (Absätze), optional `bild`, und `wahl` mit den Antworten. Eine Antwort ohne `ziel` gibt einen `hinweis` und lässt das Kind auf der Seite. Mit `effekte` und `wenn` lassen sich Gegenstände, Flags und goldene Buchstaben setzen und abfragen (Typen in `src/story/types.ts`).
+Jede Seite ist ein Objekt in `src/story/teil<N>/kapitel<N>.ts`: `id`, `text` (Absätze), optional `bild`, und `wahl` mit den Antworten. Eine Antwort ohne `ziel` gibt einen `hinweis` und lässt das Kind auf der Seite. Mit `effekte` und `wenn` lassen sich Gegenstände, Flags und goldene Schätze setzen und abfragen (Typen in `src/story/types.ts`).
 
-`npm test` prüft danach die ganze Geschichte: keine Sackgassen, jede Seite erreichbar, Satz- und Seitenlängen eingehalten, alle Bilder vorhanden.
+Eine Rechenaufgabe ist eine Seite mit `wahl: []` und `eingabe`:
+
+```ts
+eingabe: {
+  loesung: 2,
+  einheit: "Euro",
+  ziel: "naechste-seite",
+  hilfen: [
+    "3 Äpfel kosten 3 Euro. Wie viel fehlt noch bis 5 Euro?",
+    "Rechne: 5 minus 3.",
+    "5 minus 3 ist 2. Die Birne kostet 2 Euro.", // die letzte Hilfe muss die Lösung nennen
+  ],
+},
+```
+
+Mit `uhr: { stunde: 4, minute: 30 }` zeigt die Seite statt des Bildes eine Uhr.
+
+Ein neues Abenteuer bekommt einen eigenen Ordner `src/story/teil<N>/` und einen Eintrag in `src/story/index.ts`. Den `speicher`-Schlüssel eines veröffentlichten Abenteuers nie ändern, sonst ist der Spielstand auf dem Tablet weg.
+
+`npm test` prüft danach alle Geschichten: keine Sackgassen, jede Seite erreichbar, jede Rechenaufgabe lösbar, Satz- und Seitenlängen eingehalten, alle Bilder vorhanden.
 
 ### Bilder erzeugen
 

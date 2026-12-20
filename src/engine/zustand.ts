@@ -1,4 +1,4 @@
-import type { Bedingung, Effekt, Seite, Story, Wahl } from "../story/types";
+import type { Bedingung, Effekt, Eingabe, Seite, Story, Wahl } from "../story/types";
 
 /** Spielrelevanter Zustand. Arrays sind sortiert und ohne Duplikate. */
 export type Zustand = {
@@ -51,6 +51,15 @@ export function sichtbareWahlen(seite: Seite, z: Zustand): Wahl[] {
   return seite.wahl.filter((w) => !w.wenn || pruefe(w.wenn, z));
 }
 
+export type Uebergang = { ziel: string; effekte?: Effekt[] };
+
+/** Alle Wege von einer Seite weg: sichtbare Wahlen mit Ziel und die richtige Eingabe. */
+export function uebergaenge(seite: Seite, z: Zustand): Uebergang[] {
+  const wege: Uebergang[] = sichtbareWahlen(seite, z).filter((w): w is Wahl & Uebergang => w.ziel !== undefined);
+  if (seite.eingabe) wege.push(seite.eingabe);
+  return wege;
+}
+
 /** Betritt eine Seite und wendet deren `beimBetreten`-Effekte an. */
 export function betrete(story: Story, z: Zustand, id: string): Zustand {
   return wende(seiteVon(story, id).beimBetreten, { ...z, seite: id });
@@ -60,7 +69,16 @@ export type Ergebnis = { zustand: Zustand; hinweis?: string };
 
 export function waehle(story: Story, z: Zustand, wahl: Wahl): Ergebnis {
   if (!wahl.ziel) return { zustand: z, hinweis: wahl.hinweis };
-  return { zustand: betrete(story, wende(wahl.effekte, z), wahl.ziel) };
+  return gehe(story, z, { ziel: wahl.ziel, effekte: wahl.effekte });
+}
+
+export function gehe(story: Story, z: Zustand, weg: Uebergang): { zustand: Zustand } {
+  return { zustand: betrete(story, wende(weg.effekte, z), weg.ziel) };
+}
+
+/** Hilfe nach `fehlversuche` falschen Eingaben (0 = erster Fehler); ab dem Ende der Liste die letzte. */
+export function hilfe(eingabe: Eingabe, fehlversuche: number): string {
+  return eingabe.hilfen[Math.min(fehlversuche, eingabe.hilfen.length - 1)]!;
 }
 
 /** Kanonischer Schlüssel für Graph-Suchen über Zustände. */

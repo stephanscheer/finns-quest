@@ -1,8 +1,8 @@
 import type { Bedingung, Effekt, Story } from "../story/types";
 import { endeErreichbar, zustandsGraph } from "./graph";
-import { sichtbareWahlen } from "./zustand";
+import { uebergaenge } from "./zustand";
 
-/** Prüft Struktur-Invarianten V1–V7, V26. Leere Liste = alles gut. */
+/** Prüft Struktur-Invarianten V1–V7, V26, V29. Leere Liste = alles gut. */
 export function pruefeStory(story: Story): string[] {
   const fehler: string[] = [];
   const seiten = story.seiten;
@@ -30,9 +30,25 @@ export function pruefeStory(story: Story): string[] {
   }
   for (const [id, s] of Object.entries(seiten)) {
     if (s.id !== id) fehler.push(`${id}: id-Feld "${s.id}" passt nicht`);
-    if ((s.wahl.length === 0) !== (s.ende !== undefined)) fehler.push(`V5: ${id}: wahl=[] ⇔ ende verletzt`);
+    if ((s.wahl.length === 0) !== (s.ende !== undefined || s.eingabe !== undefined)) {
+      fehler.push(`V5: ${id}: wahl=[] ⇔ ende | eingabe verletzt`);
+    }
+    if (s.ende !== undefined && s.eingabe !== undefined) fehler.push(`V5: ${id}: ende und eingabe zugleich`);
     if (s.ende !== undefined && s.ende !== "gut" && s.ende !== "super") fehler.push(`V7: ${id}: Ende "${s.ende}"`);
     if (s.bild && !s.bildAlt) fehler.push(`V15: ${id}: bild ohne bildAlt`);
+    if (s.uhr && !(Number.isInteger(s.uhr.stunde) && s.uhr.stunde >= 1 && s.uhr.stunde <= 12)) {
+      fehler.push(`${id}: Uhr-Stunde ${s.uhr.stunde} nicht 1–12`);
+    }
+    if (s.eingabe) {
+      const e = s.eingabe;
+      const wo = `${id} → Eingabe`;
+      if (!seiten[e.ziel]) fehler.push(`V1: ${wo}: Ziel "${e.ziel}" fehlt`);
+      if (!Number.isInteger(e.loesung) || e.loesung < 0 || e.loesung > 999) fehler.push(`${wo}: Lösung ${e.loesung} nicht 0–999`);
+      if (e.hilfen.length < 2) fehler.push(`V29: ${wo}: mindestens 2 Hilfen`);
+      const letzte = e.hilfen.at(-1) ?? "";
+      if (!new RegExp(`(?<!\\d)${e.loesung}(?!\\d)`).test(letzte)) fehler.push(`V29: ${wo}: letzte Hilfe nennt Lösung ${e.loesung} nicht`);
+      pruefeEffekte(wo, e.effekte);
+    }
     pruefeEffekte(id, s.beimBetreten);
     for (const w of s.wahl) {
       const wo = `${id} → "${w.text}"`;
@@ -58,7 +74,7 @@ export function pruefeStory(story: Story): string[] {
   for (const [k, knoten] of graph) {
     const z = knoten.zustand;
     const seite = seiten[z.seite]!;
-    if (!seite.ende && !sichtbareWahlen(seite, z).some((w) => w.ziel) && !gemeldet.has(`4${z.seite}`)) {
+    if (!seite.ende && uebergaenge(seite, z).length === 0 && !gemeldet.has(`4${z.seite}`)) {
       gemeldet.add(`4${z.seite}`);
       fehler.push(`V4: ${z.seite}: keine sichtbare Wahl mit Ziel (Zustand ${k})`);
     }
