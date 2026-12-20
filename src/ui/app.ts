@@ -208,15 +208,16 @@ export class App {
     const fig = this.bildFigur(seite);
     const tafel = el("section", { class: "tafel" }, ...tafelInhalt);
     // Pfeil "unten geht es weiter", solange Text oder Antworten unter dem Rand liegen.
-    const mehr = () => tafel.classList.toggle("mehr", tafel.scrollTop + tafel.clientHeight < tafel.scrollHeight - 2);
-    tafel.addEventListener("scroll", mehr, { passive: true });
+    // Rechnen: Ziffernblock steht fest, nur der Aufgabentext scrollt (siehe .rechnen in style.css).
+    const scroller = (seite?.eingabe && tafel.querySelector<HTMLElement>(":scope > .text")) || tafel;
+    const mehr = () => scroller.classList.toggle("mehr", scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 2);
+    scroller.addEventListener("scroll", mehr, { passive: true });
     const beobachter = new ResizeObserver(mehr);
-    beobachter.observe(tafel);
-    for (const kind of tafel.children) beobachter.observe(kind);
+    for (const e of [tafel, scroller, ...tafel.children, ...scroller.children]) beobachter.observe(e);
     this.root.replaceChildren(
       el(
         "div",
-        { class: fig ? "seite" : "seite ohne-bild" },
+        { class: `seite${fig ? "" : " ohne-bild"}${seite?.eingabe ? " rechnen" : ""}` },
         this.leiste(seite?.kapitel ?? null),
         el("main", { class: "inhalt" }, fig, tafel),
       ),

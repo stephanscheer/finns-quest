@@ -237,23 +237,36 @@ button { font: inherit; color: inherit; }
   line-height: var(--zeile);
 }
 
-/* Unten geht es weiter: Verlauf + Pfeil, klebt am unteren Rand, solange nicht zu Ende gescrollt. */
-.tafel.mehr::after {
+/* Unten geht es weiter: kleiner runder ▼-Knopf, klebt am unteren Rand, solange nicht zu Ende gescrollt.
+   Bewusst kein breiter Verlauf: der hat Antworten und Ziffern-Tasten verwaschen. */
+.tafel.mehr::after,
+.text.mehr::after {
   content: "▼";
   position: sticky;
-  bottom: 0;
+  bottom: 8px;
   flex-shrink: 0;
+  /* rechts: dort ist bei Flattersatz und linksbündigen Antworten meist Leerraum */
+  align-self: flex-end;
   display: grid;
-  place-items: end center;
-  height: 64px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
   /* Netto 0 Höhe: ändert scrollHeight nicht, sonst flackert die Klasse am unteren Rand. */
-  margin: -64px calc(-1 * var(--tafel-x)) 0;
-  padding-bottom: 6px;
-  background: linear-gradient(rgba(226, 208, 170, 0), var(--pergament-dunkel) 75%);
+  margin-top: -40px;
+  border: 2px solid var(--gold-dunkel);
+  border-radius: 50%;
+  background: var(--pergament);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
   color: var(--gold-dunkel);
-  font-size: 24px;
+  font-size: 18px;
+  line-height: 1;
   pointer-events: none;
 }
+
+/* Rechnen: Ziffernblock und Hilfe bleiben immer sichtbar; reicht der Platz nicht, scrollt nur der Aufgabentext. */
+.rechnen .tafel { overflow: hidden; }
+.rechnen .tafel > .text { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+.rechnen .tafel > :not(.text) { flex-shrink: 0; }
 
 .kapitel-banner {
   display: flex;
@@ -449,25 +462,50 @@ button { font: inherit; color: inherit; }
 /* ── Urkunde ────────────────────────────────────────────────────── */
 
 /* Zentriert über auto-Ränder statt justify-content: center, damit eine hohe Urkunde oben nicht abgeschnitten wird. */
-.urkunde-seite { height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: 24px; }
+.urkunde-seite {
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 2vh, 20px);
+  padding: clamp(8px, 2.5vh, 24px) 12px;
+}
 .urkunde-seite > :first-child { margin-top: auto; }
 .urkunde-seite > :last-child { margin-bottom: auto; }
+.urkunde-seite .knopfreihe { margin-top: 0; justify-content: center; }
+/* Alles in em: die Urkunde wächst mit der Bildschirmhöhe (und -breite) und passt so auf Handy wie Tablet ohne Scrollen. */
 .urkunde {
   width: min(820px, 100%);
-  padding: 40px 56px;
+  padding: 1.4em 2em;
   border: 10px double var(--gold-dunkel);
   border-radius: 6px;
   background: linear-gradient(var(--pergament), var(--pergament-dunkel));
   color: var(--tinte);
   text-align: center;
-  font-size: 24px;
+  font-size: clamp(14px, min(2.5vh, 4.6vw), 24px);
+  line-height: 1.35;
 }
-.urkunde-kopf { margin: 0; font-size: 22px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold-dunkel); }
-.urkunde h1 { margin: 8px 0; font-size: 64px; }
-.urkunde .statistik { width: max-content; margin: 24px auto; text-align: left; }
+.urkunde p { margin: 0.45em 0; }
+.urkunde .urkunde-kopf { margin: 0; font-size: 0.9em; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold-dunkel); }
+.urkunde h1 { margin: 0.1em 0; font-size: 2.6em; line-height: 1.1; overflow-wrap: anywhere; }
+.urkunde .statistik { width: fit-content; max-width: 100%; margin: 0.7em auto; gap: 0.15em 1em; text-align: left; }
 .orden { font-weight: 700; color: var(--gold-dunkel); }
-.datum { margin-top: 24px; }
+.urkunde .datum { margin-top: 0.7em; }
 .unterschrift { font-style: italic; opacity: 0.75; }
+/* Quer und flach (Handy quer, Fire im Browser): zweispaltig – links Name & Text, rechts Zahlen; Platz fürs Zahnrad lassen. */
+@media screen and (orientation: landscape) and (max-height: 520px) {
+  .urkunde {
+    width: min(820px, 100% - 120px);
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    column-gap: 1.5em;
+    align-items: center;
+    padding: 0.9em 1.4em;
+    font-size: clamp(14px, 3.6vh, 20px);
+  }
+  .urkunde .statistik { margin-top: 0; }
+}
 
 /* ── Kleine Bildschirme ─────────────────────────────────────────── */
 
@@ -480,17 +518,17 @@ button { font: inherit; color: inherit; }
 /* Handy hochkant */
 @media (max-width: 599px) {
   :root { --abstand: 10px; --schrift: 22px; }
-  .leiste { gap: 8px; padding: 6px 10px; }
-  .slot { min-width: 36px; height: 42px; font-size: 24px; }
+  .leiste { gap: 8px; padding: 6px 10px; row-gap: 6px; }
+  .slot { min-width: 34px; height: 36px; font-size: 22px; }
   .tafel { --tafel-y: 16px; --tafel-x: 14px; }
   .tasten { gap: 5px; }
   .taste { min-height: 52px; font-size: 26px; }
   .start-inhalt { padding-top: 80px; } /* Titel unter dem Zahnrad */
+  .rechnen .bild.uhr-bild { height: min(62.5vw, 21dvh); } /* Platz für die Frage über dem Ziffernblock */
   .overlay { padding: 8px; }
   .dialog { padding: 16px; }
-  .urkunde-seite { padding-top: 72px; } /* Urkunde unter dem Zahnrad */
-  .urkunde { padding: 24px 16px; }
-  .urkunde h1 { font-size: 44px; }
+  .urkunde-seite { padding-top: 68px; } /* Urkunde unter dem Zahnrad */
+  .urkunde { padding: 1em 0.9em; border-width: 6px; }
 }
 /* Zu schmal für den Kapitelnamen: Platz bleibt, Text verschwindet. */
 @media (max-width: 479px) {
@@ -508,6 +546,7 @@ button { font: inherit; color: inherit; }
   :root { --zeile: 1.5; }
   .bild { height: min(62.5vw, 26dvh); }
   .bild.uhr-bild { height: min(62.5vw, 28dvh); } /* Uhr ist die Aufgabe → etwas größer lassen */
+  .rechnen .bild:not(.uhr-bild) { height: min(62.5vw, 16dvh); } /* Rechnen: Ziffernblock braucht den Platz */
   .text p { margin-bottom: 0.5em; }
   .kapitel-banner { flex-direction: row; justify-content: center; align-items: baseline; gap: 0.6em; margin-bottom: 4px; font-size: 0.7em; }
   .kapitel-banner strong { font-size: 1.3em; }
@@ -557,5 +596,5 @@ button { font: inherit; color: inherit; }
 @media print {
   html, body, #app { height: auto; overflow: visible; background: #fff; }
   .nicht-drucken { display: none; }
-  .urkunde { border-color: #9c7420; }
+  .urkunde { border-color: #9c7420; font-size: 24px; }
 }

@@ -86,7 +86,9 @@ page: `eltern.html` (2. Vite-Eingang, Stil `src/eltern.css`, Basis `src/basis.cs
 ui: Intro → Bild-Folien m. je 1–3 Sätzen, "Weiter"-Knopf
 ui: Seite → Bild (opt.) + Text + Wahl-Knöpfe + Leiste ("Start", Schätze, Kapitelname, "Rucksack", Zahnrad); Intro zeigt dieselbe Leiste m. Abenteuertitel
 ui: "Start"-Knopf | Android-Zurück → Startseite, Stand gespeichert; 1 History-Eintrag (`{imSpiel:true}`) je Spielsitzung
-ui: Tafel länger als Platz → ▼ m. Verlauf unten (Klasse `mehr`), weg sobald zu Ende gescrollt
+ui: Tafel länger als Platz → runder ▼-Knopf unten rechts (Klasse `mehr`), weg sobald zu Ende gescrollt
+ui: Rechen-Seite (`.rechnen`) → Ziffernblock & Hilfe fest unten, nur Aufgabentext scrollt; Bild hochkant kleiner
+ui: Urkunde → Größen in em relativ zu Bildschirmhöhe; flach quer → 2 Spalten (Name & Text | Zahlen)
 ui: localStorage gesperrt (z. B. Amazon Kids ohne Cookies) → Speicher im RAM + Hinweis auf Startseite
 ui: Eltern-Menü → Zahnrad (∀ Bildschirm sichtbar: Start, Intro, Seite, Urkunde) 3 s gedrückt halten → Einstellungen; je Abenteuer: Statistik (inkl. Rechenaufgaben gelöst / im 1. Versuch), vorgelesene Wörter, Kapitel springen, Spielstand löschen
 api: Web Speech `speechSynthesis` `de-DE` → nur Einzelwort bei Antippen
@@ -133,6 +135,8 @@ V31: Ziffernblock-Tasten ≥ 56 px hoch bei Höhe > 720 px, sonst ≥ 44 px hoch
 V32: ∀ Bildschirm (Start, Intro, Seite, Eingabe, Uhr, Urkunde, Eltern-Menü, Rucksack, `eltern.html`) × Geräte-Matrix (Tab S5e quer/hoch/Browser, Fire 7/HD 8/HD 10 App+Silk, iPad, iPad mini, Handy hoch/quer) → ⊥ waagrechter Überlauf, ⊥ Überlappung von Knöpfen/Überschriften, Knöpfe ≥ 40 px, Tafel scrollt nur m. ▼
 V33: im Spiel (Intro, Seite, Urkunde) ∃ Weg zur Startseite ohne Eltern-Menü; Android-Zurück ⊥ schließt App aus dem Spiel heraus
 V34: localStorage wirft → ⊥ leere Seite; Spiel läuft, Hinweis sichtbar
+V35: ∀ Gerät aus V32-Matrix → Urkunde inkl. "Drucken"/"Zum Start" ohne Scrollen sichtbar, ⊥ waagrechter Überlauf
+V36: Rechen-Seite → ∀ Ziffern-Tasten innerhalb der sichtbaren Tafel (⊥ hinter Rand/Hinweis)
 
 ## §T Aufgaben
 
@@ -178,3 +182,5 @@ B3|2026-12-20|Eltern-Link `position: absolute` im scrollenden Startbildschirm �
 B4|2026-12-20|Leiste ⊥ Umbruch → < 900 px hochkant ragen Rucksack/Zahnrad raus, Rucksack unerreichbar; Ziffernblock auf Handy 34 px Tasten|V32,V31
 B5|2026-12-20|`.urkunde-seite` `justify-content: center` + overflow → hohe Urkunde oben abgeschnitten, Name unter Zahnrad|V32
 B6|2026-12-20|8″-/Fire-Tablets quer: Antworten unter Rand ohne Hinweis → Kind sieht keine Wahl|V32
+B7|2026-12-20|iPhone: Ziffernblock halb unter Rand, breiter ▼-Verlauf verwäscht Tasten; Audit-Viewport 390×844 ohne Statusleiste/Home-Balken zu optimistisch|V36
+B8|2026-12-20|Urkunde feste px-Größen + Statistik `max-content` → iPhone 16 waagrechter Überlauf & Scrollen, auch Tab S5e quer Knöpfe unter Rand; Audit prüfte Urkunden-Höhe nicht|V35
