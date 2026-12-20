@@ -78,7 +78,7 @@ type Bedingung = { flag: string } | { hat: string } | { buchstabe: string } | { 
 ```
 
 store: `localStorage[Story.speicher]` → `{ v: 1, zustand: { seite, flags[], inventar[], buchstaben[] }, introFertig, besucht[], gelesenWoerter, spielzeitSek, nachgefragt: Record<wort, anzahl>, rechnen?: Record<seiteId, fehlversuche>, beendet? }`; Teil 1 `finns-quest.save.v1`, Teil 2 `finns-quest.save.teil2.v1`
-store: `localStorage["finns-quest.settings.v1"]` → `{ schriftGroesse, silbenFarben, wortVorlesen, zufallsReihenfolge, name }`
+store: `localStorage["finns-quest.settings.v1"]` → `{ schriftGroesse, silbenFarben, wortVorlesen, zufallsReihenfolge, name }`; Standard `silbenFarben: true`
 
 ui: Startbildschirm → Karte je Abenteuer (Bild, "Teil N", Titel, Stand) m. "Weiterspielen" | "Urkunde ansehen" | "Neues Spiel"; Link "Für Eltern: Anleitung" → `eltern.html`
 ui: Eingabe-Seite → Anzeige + Einheit, Tasten 1–5 ⌫ / 6–0 "Prüfen" (2 Reihen); falsch → nächste Hilfe im Hinweis-Kasten, Anzeige leer; richtig → Meldung „N ist richtig!“, weiter

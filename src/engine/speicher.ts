@@ -28,7 +28,7 @@ export type Einstellungen = {
 
 export const STANDARD_EINSTELLUNGEN: Einstellungen = {
   schriftGroesse: "normal",
-  silbenFarben: false,
+  silbenFarben: true,
   wortVorlesen: true,
   zufallsReihenfolge: true,
   name: "Finn",

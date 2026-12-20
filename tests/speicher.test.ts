@@ -39,9 +39,9 @@ describe("Speicher", () => {
 
   test("Einstellungen: Standard bei kaputtem JSON, Teilwerte werden ergänzt", () => {
     expect(ladeEinstellungen(ablage({ "finns-quest.settings.v1": "{{" }))).toEqual(STANDARD_EINSTELLUNGEN);
-    expect(ladeEinstellungen(ablage({ "finns-quest.settings.v1": '{"silbenFarben":true}' }))).toEqual({
+    expect(ladeEinstellungen(ablage({ "finns-quest.settings.v1": '{"silbenFarben":false}' }))).toEqual({
       ...STANDARD_EINSTELLUNGEN,
-      silbenFarben: true,
+      silbenFarben: false,
     });
   });
 });
