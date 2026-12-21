@@ -5,6 +5,8 @@ Lese-Abenteuer für Kinder in der 2. Klasse, in zwei Teilen. Wer weiterkommen wi
 - **Teil 1: Das Land der verlorenen Buchstaben.** Finn findet auf Omas Dachboden eine Karte ins Land Lesanien, in dem der Kobold Krakel die Buchstaben stiehlt.
 - **Teil 2: Die verlorenen Zahlen.** In Zahlhausen steht die Turmuhr still, weil die Elster Glitzer ihre goldenen Zahlen geholt hat. Dazu kommen 14 Mathe-Rätsel (Plus/Minus bis 100, Geld, Malnehmen und Teilen, Uhrzeit, Zahlenfolgen), bei denen das Kind die Zahl auf einem Ziffernblock eintippt.
 
+**Am besten auf einem Tablet**, gern quer gehalten. Bilder, Text und Antworten passen dort auf einen Bildschirm. Auf dem Handy geht es auch, dort muss man bei langen Seiten etwas scrollen. Am Computer läuft es im Browser.
+
 **Spielen:** https://stephanscheer.github.io/finns-quest/
 
 ## Auf dem Tablet installieren
